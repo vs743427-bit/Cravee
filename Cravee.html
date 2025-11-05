@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cravee - College Canteen Ordering</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind for Inter font -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Light gray background for the overall page */
+        }
+        .app-container {
+            /* Max width to simulate a mobile app container */
+            max-width: 420px;
+            margin: 0 auto;
+            min-height: 100vh;
+            box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            background-color: #ffffff; /* White background for the app screen */
+        }
+        /* Custom scrollbar for better look */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #8b5cf6; /* Purple-500 */
+            border-radius: 2px;
+        }
+
+        /* Tracker styling */
+        .tracker-step {
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding-left: 20px; /* Space for the line and circle */
+        }
+        .tracker-step.active .step-indicator {
+            background-color: #4f46e5; /* cravee-primary */
+            border-color: #4f46e5;
+        }
+        .tracker-step.active .step-text {
+            color: #1f2937; /* Dark Gray */
+            font-weight: 600;
+        }
+        .tracker-step:not(:last-child)::before {
+            content: '';
+            position: absolute;
+            left: 9px; /* Align with the center of the step-indicator */
+            top: 25px;
+            bottom: -20px;
+            width: 2px;
+            background-color: #e5e7eb; /* Gray-200 */
+        }
+        .tracker-step.active:not(:last-child)::before {
+            background-color: #a5b4fc; /* Indicator line color when active */
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'cravee-primary': '#4f46e5', // Indigo-600
+                        'cravee-secondary': '#8b5cf6', // Purple-500
+                        'cravee-tag-veg': '#10b981', // Emerald-500
+                        'cravee-tag-closed': '#ef4444', // Red-500
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="antialiased">
+
+    <!-- 0. LOGIN SCREEN (New) -->
+    <div id="loginScreen" class="app-container flex flex-col items-center justify-center p-8">
+        <div class="w-full text-center">
+            <h1 class="text-5xl font-extrabold text-cravee-primary mb-4">Cravee</h1>
+            <p class="text-gray-500 text-lg mb-8">Welcome back to the smart way to order!</p>
+            
+            <form id="loginForm" onsubmit="event.preventDefault(); showScreen('home');" class="space-y-6">
+                <input type="email" placeholder="College Email ID" required 
+                       class="w-full p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-cravee-secondary shadow-sm">
+                
+                <input type="password" placeholder="Password" required 
+                       class="w-full p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-cravee-secondary shadow-sm">
+                
+                <button type="submit" 
+                        class="w-full bg-cravee-primary text-white font-extrabold text-lg py-4 rounded-xl shadow-lg hover:bg-cravee-secondary transition duration-200">
+                    Log In
+                </button>
+            </form>
+
+            <div class="mt-6">
+                <p class="text-sm text-gray-600">
+                    Don't have an account? 
+                    <button onclick="showScreen('signup')" class="text-cravee-secondary font-semibold hover:text-cravee-primary transition duration-150">
+                        Sign Up
+                    </button>
+                </p>
+                <p class="mt-3">
+                    <button class="text-sm text-cravee-secondary hover:text-cravee-primary transition duration-150">
+                        Forgot Password?
+                    </button>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 0.5. SIGNUP SCREEN (New) -->
+    <div id="signupScreen" class="app-container flex flex-col items-center justify-center p-8" style="display: none;">
+        <div class="w-full text-center">
+            <h1 class="text-5xl font-extrabold text-cravee-primary mb-4">Join Cravee</h1>
+            <p class="text-gray-500 text-lg mb-8">Create your account to beat the canteen rush!</p>
+            
+            <form id="signupForm" onsubmit="event.preventDefault(); showScreen('home');" class="space-y-6">
+                <input type="text" placeholder="Full Name" required 
+                       class="w-full p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-cravee-secondary shadow-sm">
+                
+                <input type="email" placeholder="College Email ID" required 
+                       class="w-full p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-cravee-secondary shadow-sm">
+                
+                <input type="password" placeholder="Create Password" required 
+                       class="w-full p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-cravee-secondary shadow-sm">
+
+                <button type="submit" 
+                        class="w-full bg-cravee-secondary text-white font-extrabold text-lg py-4 rounded-xl shadow-lg hover:bg-cravee-primary transition duration-200">
+                    Sign Up
+                </button>
+            </form>
+
+            <div class="mt-6">
+                <p class="text-sm text-gray-600">
+                    Already have an account? 
+                    <button onclick="showScreen('login')" class="text-cravee-primary font-semibold hover:text-cravee-secondary transition duration-150">
+                        Log In
+                    </button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 1. HOME SCREEN (Vendor List) -->
+    <div id="homeScreen" class="app-container flex flex-col p-4 pt-10" style="display: none;">
+        <header class="mb-6 flex justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-extrabold text-cravee-primary">Cravee</h1>
+                <p class="text-gray-500 text-sm">Order smart, beat the rush!</p>
+            </div>
+            <!-- NEW: Order History Button -->
+            <button onclick="showScreen('orderHistory')" class="p-2 text-cravee-primary rounded-full hover:bg-gray-100 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+            </button>
+        </header>
+        
+        <!-- Search Bar -->
+        <div class="relative mb-6">
+            <input type="text" placeholder="Search Canteens or Food" class="w-full p-3 pl-10 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-cravee-secondary transition duration-150 shadow-sm">
+            <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        </div>
+
+        <!-- Vendor List Container -->
+        <div id="vendorList" class="space-y-4 overflow-y-auto flex-grow pb-4">
+            <!-- Vendors will be rendered here by JS -->
+        </div>
+    </div>
+
+    <!-- 2. MENU SCREEN (Specific Vendor) -->
+    <div id="menuScreen" class="app-container flex flex-col" style="display: none;">
+        <header class="p-4 bg-white sticky top-0 z-10 border-b border-gray-100 shadow-sm">
+            <div class="flex items-center space-x-4">
+                <button onclick="showScreen('home')" class="text-cravee-primary hover:text-cravee-secondary p-1 rounded-full transition duration-150">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                </button>
+                <h2 id="menuVendorName" class="text-xl font-bold text-gray-800 truncate">Vendor Name</h2>
+            </div>
+        </header>
+
+        <!-- Menu Item List -->
+        <div id="menuItemList" class="flex-grow overflow-y-auto p-4 space-y-3">
+            <!-- Menu items will be rendered here by JS -->
+        </div>
+
+        <!-- View Cart Button -->
+        <div id="viewCartBtn" class="p-4 border-t border-gray-100 shadow-lg sticky bottom-0 bg-white" style="display: none;">
+            <button onclick="showScreen('cart')" class="w-full bg-cravee-secondary text-white font-semibold py-3 rounded-xl shadow-lg hover:bg-cravee-primary transition duration-200 flex justify-between items-center px-4">
+                <span id="cartItemCount">0 Items</span>
+                <span class="text-lg">View Cart</span>
+                <span id="cartTotalDisplay">₹${state.total.toFixed(2)}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. CART SCREEN (Summary & Checkout) -->
+    <div id="cartScreen" class="app-container flex flex-col" style="display: none;">
+        <header class="p-4 bg-white sticky top-0 z-10 border-b border-gray-100 shadow-sm">
+            <div class="flex items-center space-x-4">
+                <button onclick="showScreen('menu', state.currentVendorId)" class="text-cravee-primary hover:text-cravee-secondary p-1 rounded-full transition duration-150">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                </button>
+                <h2 class="text-xl font-bold text-gray-800">Order Summary</h2>
+            </div>
+        </header>
+
+        <div class="flex-grow overflow-y-auto p-4 space-y-6">
+            <!-- Cart Items -->
+            <div class="bg-white rounded-xl shadow-md p-4">
+                <h3 class="font-semibold text-lg mb-3">Your Items</h3>
+                <div id="cartItemsList" class="space-y-3 border-t pt-3">
+                    <!-- Cart items will be rendered here by JS -->
+                    <p id="emptyCartMessage" class="text-gray-500 text-center py-4">Your cart is empty.</p>
+                </div>
+            </div>
+
+            <!-- Order Mode (Simulating Screenshot 136) -->
+            <div class="bg-white rounded-xl shadow-md p-4">
+                <h3 class="font-semibold text-lg mb-3">Order Mode</h3>
+                <div class="flex space-x-2">
+                    <!-- Default selected -->
+                    <button id="orderModeTakeaway" class="order-mode-btn flex-1 py-2 px-4 text-sm font-medium rounded-lg border border-cravee-secondary bg-cravee-secondary text-white shadow-md" onclick="setOrderMode(this, 'Takeaway')">Takeaway</button>
+                    <button id="orderModeDelivery" class="order-mode-btn flex-1 py-2 px-4 text-sm font-medium rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50" onclick="setOrderMode(this, 'Delivery')">Delivery</button>
+                    <button id="orderModeDinein" class="order-mode-btn flex-1 py-2 px-4 text-sm font-medium rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50" onclick="setOrderMode(this, 'Dine-in')">Dine-in</button>
+                </div>
+                <div class="mt-4">
+                    <input type="text" placeholder="Add Instructions for Seller (Optional)" class="w-full p-2 border border-gray-200 rounded-lg text-sm focus:ring-cravee-secondary">
+                </div>
+            </div>
+
+            <!-- Payment Options -->
+            <div class="bg-white rounded-xl shadow-md p-4">
+                <h3 class="font-semibold text-lg mb-3">Payment Options</h3>
+                <div class="space-y-2">
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg border border-gray-100 hover:bg-gray-50">
+                        <input type="radio" name="paymentOption" value="upi" checked class="form-radio text-cravee-primary h-5 w-5">
+                        <span class="text-gray-700 font-medium">UPI / GPay / PayTM</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg border border-gray-100 hover:bg-gray-50">
+                        <input type="radio" name="paymentOption" value="card" class="form-radio text-cravee-primary h-5 w-5">
+                        <span class="text-gray-700 font-medium">Credit/Debit Card</span>
+                    </label>
+                    <label class="flex items-center space-x-3 cursor-pointer p-2 rounded-lg border border-gray-100 hover:bg-gray-50">
+                        <input type="radio" name="paymentOption" value="cash" class="form-radio text-cravee-primary h-5 w-5">
+                        <span class="text-gray-700 font-medium">Pay at Canteen (Cash)</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Price Details (Simulating Screenshot 136) -->
+            <div class="bg-white rounded-xl shadow-md p-4">
+                <h3 class="font-semibold text-lg mb-3">Bill Details</h3>
+                <div class="space-y-2 text-sm text-gray-600">
+                    <div class="flex justify-between"><span>Item Total</span><span id="billSubtotal">₹0.00</span></div>
+                    <!-- ADDED IDs to spans for reliable update -->
+                    <div class="flex justify-between"><span>Platform Fee</span><span id="billPlatformFee">₹5.00</span></div>
+                    <div class="flex justify-between"><span>Tax & GST</span><span id="billTaxGst">₹3.00</span></div>
+                </div>
+                <div class="flex justify-between font-bold text-lg text-gray-800 border-t border-gray-200 pt-3 mt-3">
+                    <span>Total Payable</span>
+                    <span id="billTotal">₹8.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout Button -->
+        <div class="p-4 border-t border-gray-100 shadow-lg sticky bottom-0 bg-white">
+            <button id="checkoutBtn" class="w-full bg-cravee-primary text-white font-extrabold text-lg py-3 rounded-xl shadow-lg transition duration-200 disabled:opacity-50" disabled>
+                Place Order
+            </button>
+        </div>
+    </div>
+
+    <!-- 4. ORDER HISTORY SCREEN (New) -->
+    <div id="orderHistoryScreen" class="app-container flex flex-col" style="display: none;">
+        <header class="p-4 bg-white sticky top-0 z-10 border-b border-gray-100 shadow-sm">
+            <div class="flex items-center space-x-4">
+                <button onclick="showScreen('home')" class="text-cravee-primary hover:text-cravee-secondary p-1 rounded-full transition duration-150">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                </button>
+                <h2 class="text-xl font-bold text-gray-800">Order History</h2>
+            </div>
+        </header>
+        <div id="historyList" class="flex-grow overflow-y-auto p-4 space-y-4">
+            <p id="emptyHistoryMessage" class="text-gray-500 text-center py-10" style="display: none;">No past orders found.</p>
+            <!-- History items will be rendered here -->
+        </div>
+    </div>
+    
+    <!-- 5. TRACKER SCREEN (New - for Active Order) -->
+    <div id="trackerScreen" class="app-container flex flex-col" style="display: none;">
+        <header class="p-4 bg-white sticky top-0 z-10 border-b border-gray-100 shadow-sm">
+            <div class="flex items-center space-x-4">
+                <button onclick="showScreen('home')" class="text-cravee-primary hover:text-cravee-secondary p-1 rounded-full transition duration-150">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                </button>
+                <h2 class="text-xl font-bold text-gray-800">Order Tracking</h2>
+            </div>
+        </header>
+
+        <div class="flex-grow overflow-y-auto p-4 space-y-6">
+            <div class="bg-cravee-secondary text-white p-4 rounded-xl shadow-lg text-center">
+                <h3 class="text-lg font-bold">Order #<span id="trackerOrderId">...</span></h3>
+                <p class="text-sm">From <span id="trackerVendorName">...</span> | Total: <span id="trackerOrderTotal">...</span></p>
+            </div>
+            
+            <!-- Tracking Status Timeline -->
+            <div class="bg-white rounded-xl shadow-md p-4">
+                <h4 class="font-semibold text-gray-800 mb-4">Status Timeline</h4>
+                <div id="trackingTimeline" class="space-y-6 pl-1">
+                    <!-- Steps rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Items Summary -->
+            <div class="bg-white rounded-xl shadow-md p-4">
+                <h4 class="font-semibold text-gray-800 mb-3">Order Items</h4>
+                <div id="trackerItemsList" class="space-y-2 text-sm">
+                    <!-- Items rendered here -->
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- Pickup Action Button -->
+        <div class="p-4 border-t border-gray-100 shadow-lg sticky bottom-0 bg-white">
+            <button id="trackerActionButton" onclick="confirmPickup()" class="w-full bg-cravee-tag-veg text-white font-extrabold text-lg py-3 rounded-xl shadow-lg transition duration-200 disabled:opacity-50">
+                Confirm Pickup
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Mock Data ---
+        const mockVendors = [
+            { id: 'n', name: 'NesCafe', tag: 'Hot Drinks & Snacks', status: 'open', time: '8:00 AM - 6:00 PM' },
+            { id: 'p', name: 'Pizza Planet', tag: 'Great Pizzas! (Veg Only)', status: 'open', time: '11:00 AM - 10:00 PM' },
+            { id: 'h', name: 'The Highway Cafe', tag: 'Quick Bites', status: 'open', time: '9:00 AM - 8:00 PM' },
+            { id: 'i', name: 'IITJI Canteen', tag: 'Shop Closed', status: 'closed', time: 'Closed Now' },
+            { id: 'f', name: 'Food Pipers', tag: 'Veg Thalis & Rolls', status: 'open', time: '10:30 AM - 7:30 PM' },
+            { id: 'a', name: 'Addies Bakery', tag: 'Fresh Baked Goods', status: 'open', time: '7:30 AM - 5:00 AM' },
+        ];
+
+        const mockMenuData = {
+            'NesCafe': [
+                { id: 101, name: 'Hot Coffee (Small)', price: 50, desc: 'Classic coffee to kickstart your day.' },
+                { id: 102, name: 'Cold Coffee (Chocolate)', price: 80, desc: 'Chilled coffee with a chocolate drizzle.' },
+                { id: 103, name: 'Maggi Noodles', price: 60, desc: '2 minutes of happiness.' },
+            ],
+            'Pizza Planet': [
+                { id: 201, name: 'Paprika Paneer Pizza', price: 149, desc: 'Topped with spicy paprika and paneer chunks.' },
+                { id: 202, name: "Chef's Veg Special Pizza", price: 199, desc: 'Signature pizza with exotic veggies.' },
+                { id: 203, name: 'Margherita Pizza', price: 99, desc: 'The simple classic.' },
+                { id: 204, name: 'Chicken Feast Pizza', price: 229, desc: 'Loaded with chicken, cheese, and olives.' },
+            ],
+            'The Highway Cafe': [
+                { id: 301, name: 'Rajma Chawal', price: 120, desc: 'Traditional Punjabi combo.' },
+                { id: 302, name: 'Aloo Paratha (2 Pcs)', price: 60, desc: 'Served with curd and pickle.' },
+                { id: 303, name: 'Veg Sandwich', price: 40, desc: 'Grilled with mint chutney.' },
+            ],
+            'IITJI Canteen': [
+                { id: 401, name: 'Chole Bhature', price: 90, desc: 'A popular North Indian dish.' },
+                { id: 402, name: 'Lassi', price: 50, desc: 'Sweet and creamy yogurt drink.' },
+            ],
+            'Food Pipers': [
+                 { id: 501, name: 'Paneer Roll', price: 80, desc: 'Spicy paneer wrapped in a paratha.' },
+                 { id: 502, name: 'Mini Veg Thali', price: 150, desc: 'Rice, Dal, 1 Sabzi, 2 Roti.' },
+            ],
+            'Addies Bakery': [
+                 { id: 601, name: 'Choco Chip Cookie', price: 30, desc: 'Large, fresh-baked cookie.' },
+                 { id: 602, name: 'Chocolate Pastry', price: 75, desc: 'Rich layer pastry.' },
+            ]
+        };
+
+        const TRACKER_STEPS = [
+            { id: 'placed', name: 'Order Placed', desc: 'Awaiting vendor confirmation.', expectedTime: 0 },
+            { id: 'received', name: 'Order Received', desc: 'Vendor confirmed and accepted the order.', expectedTime: 3 },
+            { id: 'preparing', name: 'Preparing', desc: 'Your food is being cooked with care!', expectedTime: 8 },
+            { id: 'ready', name: 'Ready for Pickup', desc: 'Your food is waiting for you at the counter!', expectedTime: 1 },
+        ];
+        
+        // --- Global State ---
+        const state = {
+            currentScreen: 'login', // App now starts at login
+            currentVendorId: null, // Used to track which vendor's menu is open
+            cart: {}, // {itemId: {name, price, qty, vendorId, isVeg}}
+            orderMode: 'Takeaway',
+            platformFee: 5.00,
+            taxGst: 3.00,
+            
+            // NEW STATE for tracking and history
+            nextOrderId: 1001, // Simple ID counter
+            activeOrder: null, // The current order being tracked: {id, vendorName, total, mode, items, date, statusIndex, timer}
+            orderHistory: [
+                { id: 1000, vendorName: 'Pizza Planet', total: 400.00, mode: 'Takeaway', date: 'Oct 25, 2025', status: 'Completed', items: [{name: 'Paprika Pizza', qty: 1}, {name: 'Margherita Pizza', qty: 2}] },
+                { id: 999, vendorName: 'NesCafe', total: 148.00, mode: 'Dine-in', date: 'Oct 20, 2025', status: 'Completed', items: [{name: 'Hot Coffee', qty: 1}, {name: 'Maggi Noodles', qty: 1}] },
+            ],
+        };
+
+        // --- Utility Functions ---
+
+        /** Switches the visible screen and updates the URL hash (simulating app navigation) */
+        function showScreen(screenName, vendorId = null) {
+            // Find all potential screen containers (use app-container class to target them)
+            document.querySelectorAll('.app-container').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            const screenEl = document.getElementById(screenName + 'Screen');
+            if(screenEl) {
+                // For the main app screens (home, menu, cart, history, tracker), use flex layout
+                screenEl.style.display = 'flex';
+            }
+            
+            state.currentScreen = screenName;
+
+            if (screenName === 'menu' && vendorId) {
+                state.currentVendorId = vendorId;
+                renderMenu(vendorId);
+            } else if (screenName === 'cart') {
+                renderCart();
+            } else if (screenName === 'home') {
+                renderVendors();
+            } else if (screenName === 'orderHistory') {
+                renderOrderHistory();
+            } else if (screenName === 'tracker') {
+                renderTracker();
+            }
+        }
+
+        /** Renders the list of vendors on the home screen. (Screenshot 134) */
+        function renderVendors() {
+            const listEl = document.getElementById('vendorList');
+            if (!listEl) return;
+            
+            listEl.innerHTML = mockVendors.map(vendor => {
+                const vendorData = mockMenuData[vendor.name];
+                const isClickable = vendorData && vendor.status !== 'closed';
+                
+                let tagColor = 'bg-cravee-secondary text-white';
+                if (vendor.tag.includes('Veg Only')) tagColor = 'bg-cravee-tag-veg text-white';
+                if (vendor.status === 'closed') tagColor = 'bg-cravee-tag-closed text-white';
+
+                return `
+                    <div onclick="${isClickable ? `showScreen('menu', '${vendor.name}')` : ''}"
+                        class="bg-white rounded-xl shadow-md p-4 flex items-center space-x-4 border-l-4 ${isClickable ? 'border-cravee-secondary hover:shadow-lg hover:border-cravee-primary cursor-pointer' : 'border-gray-300 opacity-70'}"
+                        title="${isClickable ? 'Click to view menu' : 'Shop is closed or menu unavailable'}">
+                        
+                        <div class="flex-1 min-w-0">
+                            <h3 class="text-xl font-bold text-gray-800 truncate">${vendor.name}</h3>
+                            <p class="text-sm text-gray-500 truncate">${vendor.time}</p>
+                        </div>
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full ${tagColor}">
+                            ${vendor.status === 'closed' ? 'Closed' : 'Open'}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /** Renders the menu for a specific vendor. (Screenshot 135) */
+        function renderMenu(vendorName) {
+            const menuEl = document.getElementById('menuItemList');
+            const vendorNameEl = document.getElementById('menuVendorName');
+            const viewCartBtn = document.getElementById('viewCartBtn');
+            const menu = mockMenuData[vendorName] || [];
+
+            if (!menuEl || !vendorNameEl || !viewCartBtn) return; 
+
+            vendorNameEl.textContent = vendorName;
+            
+            if (menu.length === 0) {
+                menuEl.innerHTML = `<p class="text-center text-gray-500 py-10">Oops! Menu not available for ${vendorName} right now.</p>`;
+                viewCartBtn.style.display = 'none';
+                return;
+            }
+            
+            menuEl.innerHTML = menu.map(item => {
+                const isVeg = item.name.toLowerCase().includes('paneer') || item.name.toLowerCase().includes('veg') || vendorName.includes('Veg');
+                const borderClass = isVeg ? 'border-cravee-tag-veg' : 'border-cravee-tag-closed';
+                const cartQty = state.cart[item.id]?.qty || 0;
+                
+                return `
+                    <div class="flex items-center bg-white p-3 rounded-xl shadow-sm border-l-2 ${borderClass}">
+                        <!-- Item Info -->
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-semibold text-gray-800">${item.name}</h4>
+                            <p class="text-xs text-gray-500">${item.desc}</p>
+                            <p class="text-lg font-bold text-cravee-primary mt-1">₹${item.price}</p>
+                        </div>
+                        
+                        <!-- Cart Action or Button -->
+                        <div class="ml-4 flex items-center justify-end">
+                            ${cartQty > 0 ? `
+                                <!-- Quantity Control -->
+                                <div class="flex items-center space-x-2 border border-cravee-secondary rounded-lg p-1">
+                                    <button onclick="updateCartQty('${item.id}', -1)" class="w-6 h-6 bg-cravee-secondary text-white rounded-full flex items-center justify-center text-sm font-bold transition hover:bg-cravee-primary">-</button>
+                                    <span class="font-bold text-cravee-primary w-4 text-center">${cartQty}</span>
+                                    <button onclick="updateCartQty('${item.id}', 1)" class="w-6 h-6 bg-cravee-secondary text-white rounded-full flex items-center justify-center text-sm font-bold transition hover:bg-cravee-primary">+</button>
+                                </div>
+                            ` : `
+                                <!-- Add to Cart Button -->
+                                <button onclick="addToCart('${item.id}', '${vendorName}', '${item.name}', ${item.price}, ${isVeg})" 
+                                        class="bg-cravee-secondary text-white text-sm px-4 py-2 rounded-lg font-medium hover:bg-cravee-primary transition duration-150 shadow-md">
+                                    Add
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateCartSummary();
+        }
+
+        /** Updates the cart count and total on the menu screen footer. */
+        function updateCartSummary() {
+            const { total, count } = calculateCartTotals();
+            const countEl = document.getElementById('cartItemCount');
+            const totalEl = document.getElementById('cartTotalDisplay');
+            const viewCartBtnEl = document.getElementById('viewCartBtn');
+
+            if (!countEl || !totalEl || !viewCartBtnEl) return; 
+            
+            countEl.textContent = `${count} ${count === 1 ? 'Item' : 'Items'}`;
+            totalEl.textContent = `₹${total.toFixed(2)}`;
+
+            viewCartBtnEl.style.display = count > 0 ? 'block' : 'none';
+        }
+
+        /** Manages adding an item to the cart. */
+        function addToCart(itemId, vendorName, itemName, itemPrice, isVeg) {
+            const id = itemId.toString();
+            
+            const currentCartVendor = Object.values(state.cart)[0]?.vendorName;
+            if (currentCartVendor && currentCartVendor !== vendorName) {
+                const message = `You already have items from ${currentCartVendor}. Please clear your cart to order from ${vendorName}.`;
+                showTemporaryMessage(message, 'error');
+                return;
+            }
+
+            if (state.cart[id]) {
+                state.cart[id].qty += 1;
+            } else {
+                state.cart[id] = { 
+                    name: itemName, 
+                    price: itemPrice, 
+                    qty: 1,
+                    vendorName: vendorName,
+                    isVeg: isVeg
+                };
+            }
+            
+            renderMenu(state.currentVendorId);
+        }
+
+        /** Renders the cart items and price breakdown. (Screenshot 136) */
+        function renderCart() {
+            const listEl = document.getElementById('cartItemsList');
+            const emptyMsgEl = document.getElementById('emptyCartMessage');
+            const checkoutBtnEl = document.getElementById('checkoutBtn');
+
+            if (!listEl || !emptyMsgEl || !checkoutBtnEl) {
+                return;
+            }
+
+            const cartItemIds = Object.keys(state.cart);
+            listEl.innerHTML = '';
+            
+            if (cartItemIds.length === 0) {
+                emptyMsgEl.style.display = 'block';
+                checkoutBtnEl.disabled = true;
+                return;
+            }
+            
+            emptyMsgEl.style.display = 'none';
+            checkoutBtnEl.disabled = false;
+
+            cartItemIds.forEach(itemId => {
+                const item = state.cart[itemId];
+                const itemTotal = item.price * item.qty;
+                const vegIcon = item.isVeg 
+                    ? `<span class="inline-block w-2 h-2 rounded-full bg-cravee-tag-veg mr-1"></span>` 
+                    : `<span class="inline-block w-2 h-2 rounded-full bg-cravee-tag-closed mr-1"></span>`;
+
+                listEl.innerHTML += `
+                    <div class="flex justify-between items-center border-b border-gray-100 pb-3 last:border-b-0 last:pb-0">
+                        <div class="flex-1 min-w-0 pr-2">
+                            <h4 class="font-medium text-gray-800 flex items-center">${vegIcon} ${item.name}</h4>
+                            <p class="text-xs text-gray-500">@ ₹${item.price}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                             <button onclick="updateCartQty('${itemId}', -1, true)" class="w-7 h-7 bg-gray-100 rounded-full text-gray-600 hover:bg-gray-200 flex items-center justify-center text-lg font-bold transition">-</button>
+                             <span class="font-bold text-gray-800 w-4 text-center">${item.qty}</span>
+                             <button onclick="updateCartQty('${itemId}', 1, true)" class="w-7 h-7 bg-cravee-secondary text-white rounded-full hover:bg-cravee-primary flex items-center justify-center text-lg font-bold transition">+</button>
+                        </div>
+                        <span class="ml-4 font-bold text-cravee-primary w-16 text-right">₹${itemTotal.toFixed(2)}</span>
+                    </div>
+                `;
+            });
+
+            updateBillDetails();
+        }
+
+        /** Calculates the subtotal and total for the entire cart. */
+        function calculateCartTotals() {
+            let subtotal = 0;
+            let count = 0;
+            Object.values(state.cart).forEach(item => {
+                subtotal += item.price * item.qty;
+                count += item.qty;
+            });
+            const total = subtotal + state.platformFee + state.taxGst;
+            return { subtotal, count, total };
+        }
+
+        /** Updates the bill summary section on the cart screen. */
+        function updateBillDetails() {
+            const { subtotal, total } = calculateCartTotals();
+            
+            const subtotalEl = document.getElementById('billSubtotal');
+            const platformFeeEl = document.getElementById('billPlatformFee');
+            const taxGstEl = document.getElementById('billTaxGst');
+            const totalEl = document.getElementById('billTotal');
+
+            if (!subtotalEl || !platformFeeEl || !taxGstEl || !totalEl) {
+                return;
+            }
+            
+            subtotalEl.textContent = `₹${subtotal.toFixed(2)}`;
+            platformFeeEl.textContent = `₹${state.platformFee.toFixed(2)}`;
+            taxGstEl.textContent = `₹${state.taxGst.toFixed(2)}`;
+            totalEl.textContent = `₹${total.toFixed(2)}`;
+        }
+        
+        /** Changes the quantity of an item in the cart. */
+        function updateCartQty(itemId, change, reRenderCart = false) {
+            const id = itemId.toString();
+            if (state.cart[id]) {
+                state.cart[id].qty += change;
+                if (state.cart[id].qty <= 0) {
+                    delete state.cart[id];
+                    if (Object.keys(state.cart).length === 0) {
+                        state.currentVendorId = null;
+                    }
+                }
+            }
+            
+            if (reRenderCart) {
+                renderCart();
+            } else {
+                renderMenu(state.currentVendorId);
+            }
+            
+            updateCartSummary();
+        }
+
+        /** Updates the style of the Order Mode buttons. */
+        function setOrderMode(clickedButton, mode) {
+            state.orderMode = mode;
+            document.querySelectorAll('.order-mode-btn').forEach(btn => {
+                btn.classList.remove('bg-cravee-secondary', 'text-white', 'border-cravee-secondary', 'shadow-md');
+                btn.classList.add('border-gray-300', 'text-gray-700', 'hover:bg-gray-50');
+            });
+            clickedButton.classList.add('bg-cravee-secondary', 'text-white', 'border-cravee-secondary', 'shadow-md');
+            clickedButton.classList.remove('border-gray-300', 'text-gray-700', 'hover:bg-gray-50');
+        }
+
+        /** Simple message box function for notifications */
+        function showTemporaryMessage(message, type = 'success') {
+            let msgEl = document.getElementById('tempMessage');
+            if (!msgEl) {
+                msgEl = document.createElement('div');
+                msgEl.id = 'tempMessage';
+                msgEl.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 px-4 py-3 rounded-xl shadow-2xl z-50 transition-all duration-300 opacity-0 pointer-events-none text-white font-medium';
+                document.body.appendChild(msgEl);
+            }
+
+            let bgColor = type === 'success' ? 'bg-cravee-tag-veg' : 'bg-cravee-tag-closed';
+
+            msgEl.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 px-4 py-3 rounded-xl shadow-2xl z-50 transition-all duration-300 opacity-0 pointer-events-none text-white font-medium';
+            msgEl.classList.add(bgColor);
+            msgEl.textContent = message;
+            
+            msgEl.classList.remove('opacity-0', 'pointer-events-none');
+            msgEl.classList.add('opacity-100');
+
+            setTimeout(() => {
+                msgEl.classList.remove('opacity-100');
+                msgEl.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+        
+        // --- NEW: Order Tracking Logic ---
+        function startTracking(order) {
+            state.activeOrder = order;
+            renderTracker();
+            
+            // Set up a timer to cycle through statuses
+            let currentStepIndex = 0;
+
+            const updateStatus = () => {
+                if (!state.activeOrder || state.activeOrder.id !== order.id) {
+                    clearInterval(order.timer);
+                    return;
+                }
+
+                currentStepIndex++;
+                if (currentStepIndex < TRACKER_STEPS.length) {
+                    state.activeOrder.statusIndex = currentStepIndex;
+                    renderTrackerTimeline();
+                    const nextStep = TRACKER_STEPS[currentStepIndex];
+                    showTemporaryMessage(`${nextStep.name}! Your order is moving along.`, 'success');
+                } else {
+                    // Stop timer once it hits the 'ready' step
+                    clearInterval(order.timer);
+                    delete state.activeOrder.timer;
+                }
+            };
+            
+            // Initial render sets statusIndex to 0 ('placed')
+            state.activeOrder.statusIndex = 0;
+            renderTrackerTimeline(); 
+
+            // Simulate the tracking flow with a timer (3 seconds per step)
+            order.timer = setInterval(updateStatus, 3000); 
+        }
+        
+        function renderTracker() {
+            const order = state.activeOrder;
+            if (!order) {
+                showScreen('home');
+                return;
+            }
+
+            // Update Header Info
+            document.getElementById('trackerOrderId').textContent = order.id;
+            document.getElementById('trackerVendorName').textContent = order.vendorName;
+            document.getElementById('trackerOrderTotal').textContent = `₹${order.total.toFixed(2)}`;
+            
+            // Render Items
+            const itemsListEl = document.getElementById('trackerItemsList');
+            if (itemsListEl) {
+                itemsListEl.innerHTML = order.items.map(item => `
+                    <div class="flex justify-between border-b border-gray-100 py-1">
+                        <span class="text-gray-700">${item.qty}x ${item.name}</span>
+                        <span class="font-medium text-cravee-primary">₹${(item.price * item.qty).toFixed(2)}</span>
+                    </div>
+                `).join('');
+            }
+            
+            renderTrackerTimeline();
+        }
+
+        function renderTrackerTimeline() {
+            const order = state.activeOrder;
+            const timelineEl = document.getElementById('trackingTimeline');
+            const actionBtn = document.getElementById('trackerActionButton');
+
+            if (!order || !timelineEl || !actionBtn) return;
+            
+            timelineEl.innerHTML = TRACKER_STEPS.map((step, index) => {
+                const isActive = index <= order.statusIndex;
+                const isComplete = index < order.statusIndex;
+
+                let icon;
+                if (isComplete) {
+                    icon = `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                } else if (isActive) {
+                    icon = `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+                } else {
+                    icon = ``;
+                }
+
+                return `
+                    <div class="tracker-step ${isActive ? 'active' : ''}">
+                        <div class="step-indicator absolute -left-1 w-5 h-5 rounded-full ${isComplete ? 'bg-cravee-tag-veg' : (isActive ? 'bg-cravee-primary' : 'bg-gray-200')} border-2 border-white flex items-center justify-center shadow-sm">
+                            ${icon}
+                        </div>
+                        <div class="step-content">
+                            <h5 class="step-text text-gray-400 text-sm">${step.name}</h5>
+                            <p class="text-xs text-gray-500">${step.desc}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Update action button based on final status
+            const isReady = order.statusIndex === TRACKER_STEPS.length - 1;
+
+            if (isReady) {
+                actionBtn.textContent = 'Order is Ready! Confirm Pickup';
+                actionBtn.disabled = false;
+                actionBtn.classList.remove('bg-cravee-primary');
+                actionBtn.classList.add('bg-cravee-tag-veg', 'hover:bg-green-700');
+            } else {
+                actionBtn.textContent = `Preparing... (ETA: ${TRACKER_STEPS.length * 3 - order.statusIndex * 3}s)`;
+                actionBtn.disabled = true;
+                actionBtn.classList.remove('bg-cravee-tag-veg', 'hover:bg-green-700');
+                actionBtn.classList.add('bg-cravee-primary');
+            }
+        }
+        
+        function confirmPickup() {
+            const order = state.activeOrder;
+            if (!order || order.statusIndex !== TRACKER_STEPS.length - 1) return;
+            
+            // 1. Stop any remaining timer
+            if (order.timer) clearInterval(order.timer);
+
+            // 2. Finalize order for history
+            const historyOrder = {
+                id: order.id,
+                vendorName: order.vendorName,
+                total: order.total,
+                mode: order.mode,
+                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                status: 'Completed',
+                items: order.items,
+                pickupTime: new Date().toLocaleTimeString(),
+            };
+            
+            // 3. Add to history and clear active order
+            state.orderHistory.unshift(historyOrder);
+            state.activeOrder = null;
+
+            // 4. Notify and navigate
+            showTemporaryMessage(`Confirmed! Order #${historyOrder.id} completed.`, 'success');
+            showScreen('home');
+        }
+
+        // --- NEW: Order History Logic ---
+        function renderOrderHistory() {
+            const listEl = document.getElementById('historyList');
+            const emptyMsgEl = document.getElementById('emptyHistoryMessage');
+            if (!listEl || !emptyMsgEl) return;
+            
+            if (state.orderHistory.length === 0) {
+                listEl.innerHTML = '';
+                emptyMsgEl.style.display = 'block';
+                return;
+            }
+            emptyMsgEl.style.display = 'none';
+
+            listEl.innerHTML = state.orderHistory.map(order => {
+                const totalItems = order.items.reduce((sum, item) => sum + item.qty, 0);
+                return `
+                    <div class="bg-white rounded-xl shadow-md p-4 border-l-4 border-cravee-tag-veg">
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="text-lg font-bold text-gray-800">${order.vendorName}</h4>
+                            <span class="px-3 py-1 text-xs font-semibold rounded-full bg-cravee-tag-veg text-white">${order.status}</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Order ID: #${order.id} | ${order.date}</p>
+                        <p class="text-sm text-gray-600">${totalItems} items | Mode: ${order.mode}</p>
+                        <div class="flex justify-between items-center mt-3 border-t pt-2">
+                            <span class="text-xl font-extrabold text-cravee-primary">₹${order.total.toFixed(2)}</span>
+                            <button class="text-cravee-secondary text-sm hover:text-cravee-primary transition">View Details</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+
+        // --- Initialization ---
+        window.onload = function() {
+            // The app now starts by showing the login screen.
+            showScreen('login');
+            
+            // Initial call to set order mode style (Takeaway is default) - This needs to be run after login, but we'll keep it here for setup
+            // Note: Since the cart screen is display:none on load, this needs null-checking or to be called upon entering the cart screen.
+            // We'll rely on the manual setOrderMode call inside the cart screen.
+
+
+            // Handle checkout button click (for demonstration)
+            document.getElementById('checkoutBtn')?.addEventListener('click', () => {
+                if (Object.keys(state.cart).length === 0) {
+                     showTemporaryMessage('Your cart is empty! Add some items first.', 'error');
+                     return;
+                }
+                
+                const { total, subtotal } = calculateCartTotals();
+                
+                // Create the active order object
+                const orderData = {
+                    id: state.nextOrderId++,
+                    vendorName: Object.values(state.cart)[0].vendorName,
+                    total: total,
+                    subtotal: subtotal,
+                    mode: state.orderMode,
+                    items: Object.values(state.cart), // Copy items for tracking
+                    statusIndex: 0,
+                    date: new Date(),
+                };
+
+                // Clear cart for the next order
+                state.cart = {};
+                state.currentVendorId = null;
+
+                // Start tracking and navigate
+                startTracking(orderData);
+                showScreen('tracker');
+                showTemporaryMessage(`Order #${orderData.id} placed! Tracking started.`, 'success');
+            });
+        };
+    </script>
+</body>
+</html>
